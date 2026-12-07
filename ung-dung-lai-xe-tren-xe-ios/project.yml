@@ -1,0 +1,102 @@
+# Cau hinh du an Xcode sinh bang XcodeGen (https://github.com/yonaskolb/XcodeGen).
+# Vi sao XcodeGen: khong phai giu file .xcodeproj/.pbxproj mong manh trong Git; CI sinh lai moi lan.
+#   brew install xcodegen && xcodegen generate
+# CHUA THU: toan bo chi build/thu duoc tren macOS + Xcode. May Windows khong build Swift.
+
+name: ANLaiXe
+options:
+  bundleIdPrefix: com.timnguyen
+  deploymentTarget:
+    iOS: "16.1"           # Live Activity can 16.1; nut bam trong widget can 17 (da guard #available)
+  createIntermediateGroups: true
+
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: ""                    # de trong: ky sau bang AltStore + Apple ID mien phi
+    CODE_SIGN_STYLE: Manual
+    TARGETED_DEVICE_FAMILY: "1,2"           # iPhone + iPad
+
+targets:
+  # ---------------------------------------------------------------- App chinh
+  ANLaiXe:
+    type: application
+    platform: iOS
+    sources:
+      - path: ANLaiXe/App
+      - path: ANLaiXe/Chung          # chia se sang widget bang target membership (ca hai target cung bien dich)
+    dependencies:
+      - target: ANLaiXeWidget
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.timnguyen.laixexe
+    info:
+      path: ANLaiXe/App/Info.plist
+      properties:
+        CFBundleDisplayName: AN Lái xe
+        NSSupportsLiveActivities: true
+        NSSupportsLiveActivitiesFrequentUpdates: true
+        NSCameraUsageDescription: "Quét mã QR trên phiếu để mở chuyến · QR-Code scannen"
+        LSApplicationQueriesSchemes: [comgooglemaps]
+        CFBundleURLTypes:
+          - CFBundleURLName: com.timnguyen.laixexe
+            CFBundleURLSchemes: [anlaixe]
+        UILaunchScreen: {}
+    entitlements:
+      path: ANLaiXe/App/ANLaiXe.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.timnguyen.laixexe]
+
+  # ---------------------------------------------------------------- Widget + Live Activity
+  ANLaiXeWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ANLaiXe/Widget
+      - path: ANLaiXe/Chung
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.timnguyen.laixexe.widget
+    info:
+      path: ANLaiXe/Widget/Info.plist
+      properties:
+        CFBundleDisplayName: AN Lái xe
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: ANLaiXe/Widget/ANLaiXeWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.timnguyen.laixexe]
+
+  # ---------------------------------------------------------------- Unit test (logic, khong can host app)
+  ANLaiXeTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/ANLaiXeTests
+      - path: ANLaiXe/Chung          # bien dich lop logic vao thang test -> chay duoc khong can mo host app
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.timnguyen.laixexe.tests
+        GENERATE_INFOPLIST_FILE: true
+
+schemes:
+  ANLaiXe:
+    build:
+      targets:
+        ANLaiXe: all
+        ANLaiXeWidget: all
+    test:
+      targets:
+        - ANLaiXeTests
+    run:
+      config: Debug
+  ANLaiXeTests:
+    build:
+      targets:
+        ANLaiXeTests: all
+    test:
+      targets:
+        - ANLaiXeTests

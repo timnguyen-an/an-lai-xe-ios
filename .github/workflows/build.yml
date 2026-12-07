@@ -1,0 +1,79 @@
+name: Build (macOS, khong ky)
+
+# Build tren Mac dam may cua GitHub (anh khong can may Mac rieng).
+# Tao file .ipa KHONG KY -> tai ve, AltStore tren PC se ky bang Apple ID mien phi cua anh roi cai sang iPhone.
+# KHONG can tai khoan Apple tra phi de build. (Entitlement App Group / Live Activity: xem README.)
+
+on:
+  workflow_dispatch:        # bam tay tren GitHub
+  push:
+    branches: [ main ]
+    paths: [ "ung-dung-lai-xe-tren-xe-ios/**" ]
+
+defaults:
+  run:
+    working-directory: ung-dung-lai-xe-tren-xe-ios
+
+jobs:
+  test:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Chon Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.2.app || sudo xcode-select -s /Applications/Xcode.app
+      - name: Cai XcodeGen
+        run: brew install xcodegen
+      - name: Sinh du an
+        run: xcodegen generate
+      - name: Chay unit test (logic)
+        run: |
+          set -o pipefail
+          SIM=$(xcrun simctl list devices available | grep -Eo 'iPhone 1[5-9][^(]*' | head -n1 | xargs)
+          echo "Simulator: ${SIM:-iPhone 15}"
+          xcodebuild test \
+            -project ANLaiXe.xcodeproj \
+            -scheme ANLaiXeTests \
+            -destination "platform=iOS Simulator,name=${SIM:-iPhone 15}" \
+            CODE_SIGNING_ALLOWED=NO | xcpretty || xcodebuild test \
+            -project ANLaiXe.xcodeproj -scheme ANLaiXeTests \
+            -destination "platform=iOS Simulator,name=${SIM:-iPhone 15}" CODE_SIGNING_ALLOWED=NO
+
+  build-ipa:
+    runs-on: macos-14
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Chon Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.2.app || sudo xcode-select -s /Applications/Xcode.app
+      - name: Cai XcodeGen
+        run: brew install xcodegen
+      - name: Sinh du an
+        run: xcodegen generate
+      - name: Build app (KHONG ky)
+        run: |
+          set -o pipefail
+          xcodebuild clean build \
+            -project ANLaiXe.xcodeproj \
+            -scheme ANLaiXe \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | xcpretty || \
+          xcodebuild clean build -project ANLaiXe.xcodeproj -scheme ANLaiXe -configuration Release \
+            -sdk iphoneos -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+      - name: Dong goi .ipa khong ky
+        run: |
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n1)
+          echo "App: $APP"
+          rm -rf Payload ANLaiXe-unsigned.ipa
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry ANLaiXe-unsigned.ipa Payload
+          ls -lh ANLaiXe-unsigned.ipa
+      - name: Tai file .ipa len artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ANLaiXe-unsigned-ipa
+          path: ung-dung-lai-xe-tren-xe-ios/ANLaiXe-unsigned.ipa
+          if-no-files-found: error

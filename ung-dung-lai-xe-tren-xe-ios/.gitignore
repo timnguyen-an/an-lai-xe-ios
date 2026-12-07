@@ -1,0 +1,14 @@
+# Du an Xcode duoc SINH LAI bang XcodeGen (project.yml) — khong theo doi trong Git
+ANLaiXe.xcodeproj/
+
+# Ket qua build / dong goi
+build/
+DerivedData/
+Payload/
+*.ipa
+*.xcarchive
+
+# Rac macOS / Xcode
+.DS_Store
+xcuserdata/
+*.xcuserstate

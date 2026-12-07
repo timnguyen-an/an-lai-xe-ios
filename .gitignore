@@ -1,0 +1,7 @@
+# Rac build iOS - khong day len GitHub
+**/build/
+**/DerivedData/
+**/Payload/
+*.ipa
+*.xcodeproj
+.DS_Store
