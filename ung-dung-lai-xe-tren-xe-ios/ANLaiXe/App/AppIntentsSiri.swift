@@ -36,7 +36,7 @@ struct DaGiaoIntent: AppIntent {
         }
         let k = TacVu.daGiao(id)
         let sau = k.don.soConLai > 0 ? "Đơn tiếp: \(k.don.diaChi)." : "Giao xong hết."
-        return .result(dialog: IntentDialog(k.ok ? "Đã giao. \(sau)" : k.tin))
+        return .result(dialog: IntentDialog(stringLiteral: k.ok ? "Đã giao. \(sau)" : k.tin))
     }
 }
 
