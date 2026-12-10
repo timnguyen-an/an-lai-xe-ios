@@ -7,7 +7,7 @@ name: ANLaiXe
 options:
   bundleIdPrefix: com.timnguyen
   deploymentTarget:
-    iOS: "16.1"           # Live Activity can 16.1; nut bam trong widget can 17 (da guard #available)
+    iOS: "16.2"           # Live Activity content-state API can 16.2; nut bam trong widget can 17 (da guard #available)
   createIntermediateGroups: true
 
 settings:
