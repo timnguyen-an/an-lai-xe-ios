@@ -215,7 +215,7 @@ final class BoChuyen: ObservableObject {
         let moi = taoNguon(link.goc, kho.dauMay, nil)
         nguon = moi; goc = link.goc
         nguonDangMo = moi                                     // (L-1) chan GET tren CHINH nguon nay cho toi khi co token
-        dat(TrangThai(cheDo: .that, dangTai: true, tinId: tt.tinId))
+        dat(TrangThai(cheDo: .that, tinId: tt.tinId, dangTai: true))
         nenGhi { [self] in
             let kq = moi.moChuyen(link)
             let tok: String? = kq.ok ? (kq.js["token"].str.flatMap { DocLink.tokenDung($0) ? $0 : nil }) : nil
