@@ -1,0 +1,43 @@
+# Build app iOS "AN Lai Xe" tren may Mac dam may cua Codemagic (mien phi 500 phut/thang).
+# Tao file .ipa KHONG KY -> tai ve, AltStore tren PC ky bang Apple ID mien phi roi cai sang iPhone.
+# Dung khi GitHub Actions bi khoa Actions voi tai khoan moi.
+workflows:
+  build-ios-unsigned:
+    name: AN Lai Xe iOS (khong ky)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    working_directory: ung-dung-lai-xe-tren-xe-ios
+    environment:
+      xcode: 16.2
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+    scripts:
+      - name: Cai XcodeGen
+        script: brew install xcodegen
+      - name: Sinh du an Xcode
+        script: xcodegen generate
+      - name: Build app (KHONG ky)
+        script: |
+          set -o pipefail
+          xcodebuild clean build \
+            -project ANLaiXe.xcodeproj \
+            -scheme ANLaiXe \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+      - name: Dong goi .ipa khong ky
+        script: |
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n1)
+          echo "App: $APP"
+          rm -rf Payload ANLaiXe-unsigned.ipa
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry ANLaiXe-unsigned.ipa Payload
+          ls -lh ANLaiXe-unsigned.ipa
+    artifacts:
+      - ung-dung-lai-xe-tren-xe-ios/ANLaiXe-unsigned.ipa
