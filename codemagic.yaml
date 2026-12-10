@@ -40,4 +40,5 @@ workflows:
           zip -qry ANLaiXe-unsigned.ipa Payload
           ls -lh ANLaiXe-unsigned.ipa
     artifacts:
+      - ANLaiXe-unsigned.ipa
       - ung-dung-lai-xe-tren-xe-ios/ANLaiXe-unsigned.ipa
